@@ -224,7 +224,7 @@ function tags(values) {
 
 function brand() {
     return `<a class="crawler__brand" href="/">
-                    <img src="/assets/wago-logo.png" alt="" />
+                    <img src="/assets/brand/mark.svg" alt="" />
                     <span>wago plugins</span>
                 </a>`;
 }

@@ -36,7 +36,7 @@ interface HeadWagoConfig {
     document.documentElement.dataset.theme = theme;
     document
         .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-        ?.setAttribute("content", theme === "light" ? "#f7f4ff" : "#1a1547");
+        ?.setAttribute("content", theme === "light" ? "#fbfbfd" : "#0b0a10");
 })();
 
 const loopback = location.hostname === "localhost" || location.hostname === "127.0.0.1";

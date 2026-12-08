@@ -6,33 +6,33 @@
     color-scheme: dark;
 
     /* Surfaces */
-    --bg: #1a1547;
-    --bg-deep: #161043;
-    --panel: #221c52;
-    --panel-2: #25205a;
-    --line: #2c2566;
-    --line-2: #443a8c;
+    --bg: #0b0a10;
+    --bg-deep: #08070c;
+    --panel: #121119;
+    --panel-2: #1a1824;
+    --line: #211f2c;
+    --line-2: #2e2b3d;
 
     /* Text */
-    --text: #f3effd;
-    --dim: #b9add9;
-    --soft: #b3a6e0;
-    --muted: #7d72b0;
-    --faint: #6f64a8;
+    --text: #eeecf6;
+    --dim: #a8a4b8;
+    --soft: #a19cb4;
+    --muted: #78738b;
+    --faint: #625d74;
 
     /* Accents */
-    --lilac: #c3a8ff;
-    --green: #74e0ad;
+    --lilac: #b6a9ff;
+    --green: #7fdcb0;
     --pink: #ff9ec4;
-    --violet: #5a3ff0;
-    --ink: #1a1547;
-    --nav-bg: rgba(26, 21, 71, 0.9);
-    --code-text: #e7e0ff;
-    --stable-bg: #16322c;
-    --stable-border: #2e5a48;
+    --violet: #6d5cff;
+    --ink: #0b0a10;
+    --nav-bg: rgba(11, 10, 16, 0.82);
+    --code-text: #e4e1f2;
+    --stable-bg: #10241d;
+    --stable-border: #24503f;
     --warning-text: #ffb4d2;
-    --warning-bg: #3a1f34;
-    --warning-border: #6b3453;
+    --warning-bg: #2a1624;
+    --warning-border: #5a2c45;
     --syntax-orange: #f0b072;
     --syntax-blue: #8ec9ff;
 
@@ -43,24 +43,24 @@
 :root[data-theme="light"] {
     color-scheme: light;
 
-    --bg: #f7f4ff;
-    --bg-deep: #eee8fb;
+    --bg: #fbfbfd;
+    --bg-deep: #f3f2f8;
     --panel: #ffffff;
-    --panel-2: #ebe4fa;
-    --line: #e2d8f3;
-    --line-2: #c7b6e3;
-    --text: #211a3d;
-    --dim: #514767;
-    --soft: #665b7d;
-    --muted: #746787;
-    --faint: #69577f;
-    --lilac: #6f45c6;
-    --green: #147550;
+    --panel-2: #f2f1f7;
+    --line: #e7e5ef;
+    --line-2: #d7d4e3;
+    --text: #15131d;
+    --dim: #4e4a5e;
+    --soft: #5d5970;
+    --muted: #6c6880;
+    --faint: #6a6580;
+    --lilac: #5a46e0;
+    --green: #137a52;
     --pink: #b52b64;
-    --violet: #5932c4;
+    --violet: #4a36d0;
     --ink: #ffffff;
-    --nav-bg: rgba(247, 244, 255, 0.9);
-    --code-text: #30264e;
+    --nav-bg: rgba(251, 251, 253, 0.85);
+    --code-text: #2a2638;
     --stable-bg: #e6f5ee;
     --stable-border: #8bcbb0;
     --warning-text: #8f234f;
@@ -79,9 +79,9 @@
     height: 38px;
     padding: 0;
     border: 1px solid var(--line-2);
-    border-radius: 9px;
+    border-radius: 999px;
     color: var(--text);
-    background: var(--panel);
+    background: transparent;
     cursor: pointer;
 }
 .theme-toggle:hover {
@@ -834,4 +834,96 @@ button {
 .readme .md code {
     overflow-wrap: anywhere;
     word-break: break-word;
+}
+
+/* ---- One-site redesign: match wago.sh (near-black neutrals, the purple dot
+   tile, a dot-matrix wordmark, light-weight type, pill buttons). ---- */
+:root {
+    --glow: rgba(101, 79, 240, 0.2);
+}
+:root[data-theme="light"] {
+    --glow: rgba(101, 79, 240, 0.12);
+}
+body {
+    background:
+        radial-gradient(1100px 520px at 50% -140px, var(--glow), transparent 70%),
+        var(--bg);
+    background-repeat: no-repeat;
+}
+.theme-toggle:hover {
+    color: var(--text);
+    border-color: var(--dim);
+    background: transparent;
+}
+.r-navword {
+    display: block;
+    height: 22px;
+    width: auto;
+    margin-top: 8px; /* the g's descender hangs below the line */
+}
+
+/* ---- Cross-site switcher: the same Home / Docs / Plugins pill group sits next
+   to the logo on wago.sh, docs.wago.sh, and plugins.wago.sh. Keep the three
+   copies in sync. ---- */
+.wago-sites {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1;
+}
+.wago-sites__link {
+    padding: 7px 13px;
+    border-radius: 999px;
+    color: var(--dim);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+.wago-sites__link:hover {
+    color: var(--text);
+}
+.wago-sites__link[aria-current="page"] {
+    color: var(--text);
+    background: var(--panel-2);
+}
+@media (max-width: 600px) {
+    .r-navword {
+        display: none;
+    }
+    .wago-sites__link {
+        padding: 7px 10px;
+    }
+}
+
+/* Type: the screens set heavy weights inline; wago.sh uses light display type
+   and medium section titles, so pull every heading into that range. */
+:root {
+    --mark-a: #c9bfff;
+    --mark-b: #7a66ff;
+}
+:root[data-theme="light"] {
+    --mark-a: #7a66ff;
+    --mark-b: #4a37d6;
+}
+#app h1:not(.r-hero-title) {
+    font-weight: 400 !important;
+    letter-spacing: -0.03em !important;
+}
+#app h2,
+#app h3 {
+    font-weight: 500 !important;
+    letter-spacing: -0.02em !important;
+}
+.r-accent {
+    background: linear-gradient(90deg, var(--mark-a), var(--mark-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
