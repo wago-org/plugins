@@ -147,16 +147,16 @@ export function nav(s: AppState): string {
     return `
 <nav class="r-nav" style="background:${C.nav};border-bottom:1px solid ${C.line}">
   <a href="https://wago.sh/" class="r-navbrand" aria-label="wago home" style="display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0;color:${C.text}">
-    <img src="/assets/brand/mark.svg" alt="" style="width:34px;height:34px;flex-shrink:0" />
+    <img src="/assets/brand/icon-512.png" alt="" style="width:34px;height:34px;flex-shrink:0" />
   </a>
   ${SITE_SWITCHER}
   <div class="r-navsearch" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:36px;background:${C.deep};border:1px solid ${C.line2};border-radius:999px;padding:0 14px;max-width:520px">
     <span style="color:${C.muted};font-size:15px">⌕</span>
-    <input value="${escAttr(s.query)}" data-act="query" data-enter="search" placeholder="Search plugins…" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:${C.text};font-size:14px" />
+    <input value="${escAttr(s.query)}" data-act="query" data-enter="search" aria-label="Search plugins" placeholder="Search plugins…" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:${C.text};font-size:14px" />
     <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:${C.muted};border:1px solid ${C.line};padding:2px 7px;border-radius:5px">↵</span>
   </div>
   <div class="r-navactions" style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto">
-    <a href="https://github.com/wago-org/wago" target="_blank" rel="noopener" class="r-navpill r-navpublish" style="border:1px solid ${C.line2};color:${C.text}">Publish ↗</a>
+    <a href="https://docs.wago.sh/canary/guides/plugins/publish" target="_blank" rel="noopener" class="r-navpill r-navpublish" style="border:1px solid ${C.line2};color:${C.text}">Publish ↗</a>
     ${notifBell(s)}
     ${right}
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme">
@@ -474,7 +474,7 @@ export function footer(s: AppState): string {
 <footer style="border-top:1px solid ${C.line};margin-top:20px">
   <div class="r-footer" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding:28px 0">
     <div class="r-footer-copy" style="display:flex;align-items:center;gap:12px">
-      <img src="/assets/brand/mark.svg" alt="" style="width:32px;height:32px" />
+      <img src="/assets/brand/icon-512.png" alt="" style="width:32px;height:32px" />
       <span style="font-size:13px;color:${C.muted}">A wonderfully quick, compact, and extensible WebAssembly runtime for Go · ${esc(total)} plugins indexed · Apache 2.0</span>
     </div>
     <div style="display:flex;gap:22px;font-size:14px;font-weight:600;color:${C.lilac}">
@@ -1661,7 +1661,7 @@ export function authScreen(s: AppState): string {
 <div class="r-auth" style="display:flex;justify-content:center;padding:72px 0 90px">
   <div style="width:100%;max-width:410px">
     <div style="text-align:center;margin-bottom:26px">
-      <img src="/assets/brand/mark.svg" alt="wago" style="width:52px;height:52px;margin-bottom:16px" />
+      <img src="/assets/brand/icon-512.png" alt="wago" style="width:52px;height:52px;margin-bottom:16px" />
       <h1 style="font-weight:800;font-size:26px;letter-spacing:-0.8px;margin:0 0 6px">Sign in to wago</h1>
       <p style="font-size:14.5px;line-height:1.55;color:${C.muted};margin:0">Use your GitHub account to star, review and publish plugins — no separate password to manage.</p>
     </div>

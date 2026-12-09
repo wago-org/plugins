@@ -12,7 +12,7 @@ const DIST = "dist";
 const ORIGIN = "https://plugins.wago.sh";
 const TAGLINE = "A wonderfully quick, compact, and extensible WebAssembly runtime for Go";
 const API = "https://api.plugins.wago.sh/api/packages";
-const LOGO = `${ORIGIN}/assets/wago-logo.png`;
+const LOGO = `${ORIGIN}/assets/brand/icon-512.png`;
 const SEO_RE = /<!-- prerender:seo:start[\s\S]*?<!-- prerender:seo:end -->/;
 const CONTENT_RE = /<!-- prerender:content:start[\s\S]*?<!-- prerender:content:end -->/;
 const PLUGIN_ID_RE = /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\/[A-Za-z0-9](?:[A-Za-z0-9._~-]*[A-Za-z0-9])?)+$/;
@@ -224,7 +224,7 @@ function tags(values) {
 
 function brand() {
     return `<a class="crawler__brand" href="/">
-                    <img src="/assets/brand/mark.svg" alt="" />
+                    <img src="/assets/brand/icon-512.png" alt="" />
                     <span>wago plugins</span>
                 </a>`;
 }
