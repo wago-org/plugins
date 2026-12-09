@@ -17,10 +17,6 @@ import { mdBlock } from "./markdown.js";
 import { avatarFor } from "./github.js";
 import { COPY_ICON } from "./copy.js";
 
-// The dot-matrix "wago" wordmark from wago.sh, drawn in currentColor so it
-// follows the theme.
-const WORDMARK = `<svg class="r-navword" viewBox="0 0 280 90" aria-hidden="true" fill="currentColor"><circle cx="5" cy="5" r="3.8"/><circle cx="65" cy="5" r="3.8"/><circle cx="105" cy="5" r="3.8"/><circle cx="115" cy="5" r="3.8"/><circle cx="125" cy="5" r="3.8"/><circle cx="135" cy="5" r="3.8"/><circle cx="175" cy="5" r="3.8"/><circle cx="185" cy="5" r="3.8"/><circle cx="195" cy="5" r="3.8"/><circle cx="205" cy="5" r="3.8"/><circle cx="245" cy="5" r="3.8"/><circle cx="255" cy="5" r="3.8"/><circle cx="265" cy="5" r="3.8"/><circle cx="5" cy="15" r="3.8"/><circle cx="65" cy="15" r="3.8"/><circle cx="95" cy="15" r="3.8"/><circle cx="135" cy="15" r="3.8"/><circle cx="165" cy="15" r="3.8"/><circle cx="205" cy="15" r="3.8"/><circle cx="235" cy="15" r="3.8"/><circle cx="275" cy="15" r="3.8"/><circle cx="5" cy="25" r="3.8"/><circle cx="35" cy="25" r="3.8"/><circle cx="65" cy="25" r="3.8"/><circle cx="95" cy="25" r="3.8"/><circle cx="135" cy="25" r="3.8"/><circle cx="165" cy="25" r="3.8"/><circle cx="205" cy="25" r="3.8"/><circle cx="235" cy="25" r="3.8"/><circle cx="275" cy="25" r="3.8"/><circle cx="5" cy="35" r="3.8"/><circle cx="35" cy="35" r="3.8"/><circle cx="65" cy="35" r="3.8"/><circle cx="95" cy="35" r="3.8"/><circle cx="135" cy="35" r="3.8"/><circle cx="165" cy="35" r="3.8"/><circle cx="205" cy="35" r="3.8"/><circle cx="235" cy="35" r="3.8"/><circle cx="275" cy="35" r="3.8"/><circle cx="5" cy="45" r="3.8"/><circle cx="35" cy="45" r="3.8"/><circle cx="65" cy="45" r="3.8"/><circle cx="95" cy="45" r="3.8"/><circle cx="135" cy="45" r="3.8"/><circle cx="165" cy="45" r="3.8"/><circle cx="205" cy="45" r="3.8"/><circle cx="235" cy="45" r="3.8"/><circle cx="275" cy="45" r="3.8"/><circle cx="15" cy="55" r="3.8"/><circle cx="25" cy="55" r="3.8"/><circle cx="45" cy="55" r="3.8"/><circle cx="55" cy="55" r="3.8"/><circle cx="105" cy="55" r="3.8"/><circle cx="115" cy="55" r="3.8"/><circle cx="125" cy="55" r="3.8"/><circle cx="135" cy="55" r="3.8"/><circle cx="175" cy="55" r="3.8"/><circle cx="185" cy="55" r="3.8"/><circle cx="195" cy="55" r="3.8"/><circle cx="205" cy="55" r="3.8"/><circle cx="245" cy="55" r="3.8"/><circle cx="255" cy="55" r="3.8"/><circle cx="265" cy="55" r="3.8"/><circle cx="205" cy="65" r="3.8"/><circle cx="165" cy="75" r="3.8"/><circle cx="205" cy="75" r="3.8"/><circle cx="175" cy="85" r="3.8"/><circle cx="185" cy="85" r="3.8"/><circle cx="195" cy="85" r="3.8"/></svg>`;
-
 // The current-site menu shared by wago.sh, docs.wago.sh, and plugins.wago.sh.
 // Keep the three copies in sync.
 const SITE_SWITCHER = `<details class="wago-sites">
@@ -152,7 +148,6 @@ export function nav(s: AppState): string {
 <nav class="r-nav" style="background:${C.nav};border-bottom:1px solid ${C.line}">
   <a href="https://wago.sh/" class="r-navbrand" aria-label="wago home" style="display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0;color:${C.text}">
     <img src="/assets/brand/mark.svg" alt="" style="width:34px;height:34px;flex-shrink:0" />
-    ${WORDMARK}
   </a>
   ${SITE_SWITCHER}
   <div class="r-navsearch" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:36px;background:${C.deep};border:1px solid ${C.line2};border-radius:999px;padding:0 14px;max-width:520px">

@@ -840,15 +840,9 @@ body {
     border-color: var(--dim);
     background: transparent;
 }
-.r-navword {
-    display: block;
-    height: 22px;
-    width: auto;
-    margin-top: 8px; /* the g's descender hangs below the line */
-}
 
 /* ---- Cross-site menu: the current site's name with a caret sits beside the
-   wordmark on wago.sh, docs.wago.sh, and plugins.wago.sh, and opens a menu of
+   logo on wago.sh, docs.wago.sh, and plugins.wago.sh, and opens a menu of
    all three. Keep the three copies in sync. ---- */
 .wago-sites {
     position: relative;
@@ -864,7 +858,7 @@ body {
     color: var(--text);
     font-family: var(--sans);
     font-size: 17px;
-    font-weight: 600;
+    font-weight: 400;
     line-height: 1;
     list-style: none;
     cursor: pointer;
@@ -974,9 +968,6 @@ html {
     color: var(--text);
 }
 @media (max-width: 767px) {
-    .r-navword {
-        display: none;
-    }
     .r-nav .r-navbrand {
         gap: 0 !important;
     }
