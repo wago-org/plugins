@@ -12,7 +12,7 @@ import type {
     UserEmail,
     VersionRow,
 } from "./types.js";
-import { compactNum, displayPluginID, esc, escAttr, fullDate, monthlyInstallCount, pkgPath, relativeDate, shortHash, sparkline, starStr, tier, weeklyBuckets } from "./util.js";
+import { compactNum, countValues, displayPluginID, esc, escAttr, fullDate, monthlyInstallCount, pkgPath, relativeDate, shortHash, sparkline, starStr, tier, weeklyBuckets } from "./util.js";
 import { mdBlock } from "./markdown.js";
 import { avatarFor } from "./github.js";
 import { COPY_ICON } from "./copy.js";
@@ -521,7 +521,7 @@ export function homeScreen(s: AppState): string {
         .slice(0, 5)
         .map((p) => recentRow(p))
         .join("");
-    const totalLabel = reg.stats[0]?.value ?? "1,240";
+    const totalLabel = reg.stats[0]?.value ?? String(reg.packages.length);
 
     return `
 <div>
@@ -607,11 +607,13 @@ function recentRow(p: Package): string {
 // The result rows for the current query/filters/sort — extracted so the search
 // bar can patch them live (see app.ts) without re-rendering the whole screen.
 export function searchRows(s: AppState): string {
+    const filtered = s.verified || selectedFacet(s.cats).length > 0 || selectedFacet(s.licenses).length > 0;
+    const empty = s.query ? ` matching “${esc(s.query)}”` : filtered ? " match the selected filters" : " published yet";
     return (
         filterPackages(s)
             .map((p) => searchRow(p))
             .join("") ||
-        `<div style="padding:44px;text-align:center;color:${C.muted};font-size:14px;background:${C.panel};border:1px solid ${C.line};border-radius:14px">No plugins${s.query ? ` matching “${esc(s.query)}”` : " published yet"}.</div>`
+        `<div style="padding:44px;text-align:center;color:${C.muted};font-size:14px;background:${C.panel};border:1px solid ${C.line};border-radius:14px">No plugins${empty}.</div>`
     );
 }
 
@@ -622,19 +624,60 @@ export function searchSummary(s: AppState): string {
     return `${n} result${n === 1 ? "" : "s"} for <span style="color:${C.text};font-weight:700">"${esc(shown)}"</span>`;
 }
 
-export function searchScreen(s: AppState): string {
+function facetMatches(selected: string[], value: string): boolean {
+    return selected.length === 0 || selected.includes(value);
+}
+
+function selectedFacet(options: Record<string, boolean>): string[] {
+    return Object.keys(options).filter((key) => options[key]);
+}
+
+function facetOption(action: string, key: string, label: string, count: number, on: boolean): string {
+    return `<button type="button" data-act="${action}" data-arg="${escAttr(key)}" aria-pressed="${on}"
+        style="display:flex;align-items:center;gap:9px;padding:0;background:none;border:0;text-align:left;font:inherit;font-size:13.5px;color:${C.soft};cursor:pointer">
+        <span aria-hidden="true" style="width:15px;height:15px;border-radius:4px;border:1px solid ${on ? C.lilac : C.line2};background:${on ? C.lilac : "transparent"};display:inline-flex;align-items:center;justify-content:center;color:${C.ink};font-size:10px;flex-shrink:0">${on ? "✓" : ""}</span>
+        <span style="flex:1">${esc(label)}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${C.muted}">${count}</span>
+    </button>`;
+}
+
+export function searchFilters(s: AppState): string {
     const reg = s.registry!;
-    const filterCats = reg.categories
-        .map((f) => {
-            const on = !!s.cats[f.key];
-            return `
-          <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;color:${C.soft};cursor:pointer">
-            <span data-act="filter-cat" data-arg="${escAttr(f.key)}" style="width:15px;height:15px;border-radius:4px;border:1px solid ${on ? C.lilac : C.line2};background:${on ? C.lilac : "transparent"};display:inline-flex;align-items:center;justify-content:center;color:${C.ink};font-size:10px;flex-shrink:0">${on ? "✓" : ""}</span>
-            <span style="flex:1" data-act="filter-cat" data-arg="${escAttr(f.key)}">${esc(f.label)}</span>
-            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${C.muted}">${f.count}</span>
-          </label>`;
-        })
+    const activeCats = selectedFacet(s.cats);
+    const activeLicenses = selectedFacet(s.licenses);
+    const matchingQuery = packagesMatchingQuery(s);
+    const base = matchingQuery.filter((p) => !s.verified || p.verified);
+    const categoryCounts = countValues(base.filter((p) => facetMatches(activeLicenses, p.license)).map((p) => p.category));
+    const licenseCounts = countValues(base.filter((p) => facetMatches(activeCats, p.category)).map((p) => p.license));
+    const verifiedCount = matchingQuery.filter((p) => p.verified &&
+        facetMatches(activeCats, p.category) && facetMatches(activeLicenses, p.license)).length;
+    const categories = reg.categories
+        .map(({ key, label }) => facetOption("filter-cat", key, label, categoryCounts.get(key) ?? 0, s.cats[key] === true))
         .join("");
+    const licenses = [...new Set(reg.packages.map((p) => p.license).filter(Boolean))].sort()
+        .map((key) => facetOption("filter-license", key, key, licenseCounts.get(key) ?? 0, s.licenses[key] === true))
+        .join("");
+    const heading = `font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;color:${C.muted};text-transform:uppercase;margin-bottom:12px`;
+    return `
+    ${categories ? `<div>
+      <div style="${heading}">Category</div>
+      <div class="r-filtercats" style="display:flex;flex-direction:column;gap:9px">${categories}</div>
+    </div>` : ""}
+    <div>
+      <div style="${heading}">Options</div>
+      <button type="button" data-act="toggle-verified" role="switch" aria-checked="${s.verified}"
+          style="display:flex;align-items:center;gap:9px;padding:0;background:none;border:0;text-align:left;font:inherit;font-size:13.5px;color:${C.soft};cursor:pointer">
+        <span aria-hidden="true" style="width:32px;height:18px;border-radius:100px;background:${s.verified ? C.green : C.line};position:relative;flex-shrink:0"><span style="position:absolute;top:2px;left:${s.verified ? "16px" : "2px"};width:14px;height:14px;border-radius:50%;background:#fff"></span></span>
+        Verified only <span style="color:${C.muted}">${verifiedCount}</span>
+      </button>
+    </div>
+    ${licenses ? `<div>
+      <div style="${heading}">License</div>
+      <div class="r-filterlicenses" style="display:flex;flex-direction:column;gap:9px">${licenses}</div>
+    </div>` : ""}`;
+}
+
+export function searchScreen(s: AppState): string {
     const sorts = (["popular", "recent"] as const)
         .map((k) => {
             const on = s.sort === k;
@@ -643,25 +686,7 @@ export function searchScreen(s: AppState): string {
         .join("");
     return `
 <div class="r-split" style="display:grid;grid-template-columns:220px 1fr;gap:32px;padding:32px 0 72px;align-items:start">
-  <aside class="r-side r-searchfilters" style="position:sticky;top:78px;display:flex;flex-direction:column;gap:26px">
-    <div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;color:${C.muted};text-transform:uppercase;margin-bottom:12px">Category</div>
-      <div class="r-filtercats" style="display:flex;flex-direction:column;gap:9px">${filterCats}</div>
-    </div>
-    <div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;color:${C.muted};text-transform:uppercase;margin-bottom:12px">Options</div>
-      <label data-act="toggle-verified" style="display:flex;align-items:center;gap:9px;font-size:13.5px;color:${C.soft};cursor:pointer">
-        <span style="width:32px;height:18px;border-radius:100px;background:${s.verified ? C.green : C.line};position:relative;flex-shrink:0;transition:background .2s"><span style="position:absolute;top:2px;left:${s.verified ? "16px" : "2px"};width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s"></span></span>
-        Verified only
-      </label>
-    </div>
-    <div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;color:${C.muted};text-transform:uppercase;margin-bottom:12px">License</div>
-      <div class="r-filterlicenses" style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:${C.soft}">
-        <span>Apache-2.0</span><span>MIT</span><span>BSD-3-Clause</span>
-      </div>
-    </div>
-  </aside>
+  <aside id="search-filters" class="r-side r-searchfilters" style="position:sticky;top:78px;display:flex;flex-direction:column;gap:26px">${searchFilters(s)}</aside>
 
   <div style="min-width:0">
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
@@ -697,24 +722,24 @@ function searchRow(p: Package): string {
         </a>`;
 }
 
-export function filterPackages(s: AppState): Package[] {
-    const reg = s.registry!;
+function packagesMatchingQuery(s: AppState): Package[] {
     const q = s.query.trim().toLowerCase();
-    const activeCats = Object.keys(s.cats).filter((k) => s.cats[k]);
-    let list = reg.packages.filter((p) => {
-        if (s.verified && !p.verified) return false;
-        if (activeCats.length && !activeCats.includes(p.category)) return false;
-        if (q) {
-            // Use the haystack precomputed at load time; fall back for any package
-            // that didn't go through normalizePackage.
-            const hay =
-                p.search ??
-                `${p.id} ${p.description} ${p.tags.join(" ")} ${(p.keywords || []).join(" ")}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-        }
-        return true;
+    return s.registry!.packages.filter((p) => {
+        if (!q) return true;
+        const hay = p.search ??
+            `${p.id} ${p.description} ${p.tags.join(" ")} ${(p.keywords || []).join(" ")}`.toLowerCase();
+        return hay.includes(q);
     });
-    list = [...list];
+}
+
+export function filterPackages(s: AppState): Package[] {
+    const activeCats = selectedFacet(s.cats);
+    const activeLicenses = selectedFacet(s.licenses);
+    const list = packagesMatchingQuery(s).filter((p) =>
+        (!s.verified || p.verified) &&
+        facetMatches(activeCats, p.category) &&
+        facetMatches(activeLicenses, p.license),
+    );
     // Stars are the headline metric while reviews are unreleased.
     if (s.sort === "popular") list.sort((a, b) => b.stars - a.stars || b.installsWeek - a.installsWeek);
     else if (s.sort === "recent") list.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));

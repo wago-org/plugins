@@ -20,6 +20,7 @@ import {
     packageScreen,
     publisherDropdownHtml,
     transferDropdownHtml,
+    searchFilters,
     searchRows,
     searchScreen,
     searchSummary,
@@ -362,15 +363,17 @@ function navSearch(): void {
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
 // Called on every keystroke in a search box. On the search screen we patch only
-// the results + summary in place (so the input never loses focus) and keep the
+// the filters + results + summary in place (so the input never loses focus) and keep the
 // ?q= in the URL current via replaceState. Elsewhere (nav bar / home hero) the
 // first keystroke jumps to the search screen, carrying focus with it.
 function onQueryInput(el: HTMLInputElement): void {
     if (state.screen === "search") {
         if (searchTimer) clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
+            const filters = document.getElementById("search-filters");
             const rows = document.getElementById("pkg-results");
             const summary = document.getElementById("search-summary");
+            if (filters) filters.innerHTML = searchFilters(state);
             if (rows) rows.innerHTML = searchRows(state);
             if (summary) summary.innerHTML = searchSummary(state);
             const q = state.query.trim();
@@ -1559,6 +1562,7 @@ function dispatch(act: string, arg: string | null, el: HTMLElement): void {
             if (arg) {
                 state.cats = { [arg]: true };
                 state.query = "";
+                state.licenses = {};
                 state.verified = false;
                 navSearch();
             }
@@ -1566,20 +1570,26 @@ function dispatch(act: string, arg: string | null, el: HTMLElement): void {
         case "kw":
             if (arg) {
                 state.cats = {};
+                state.licenses = {};
                 state.verified = false;
                 state.query = arg;
                 navSearch();
             }
             break;
         case "filter-cat":
+        case "filter-license":
             if (arg) {
-                state.cats = { ...state.cats, [arg]: !state.cats[arg] };
+                const key = act === "filter-cat" ? "cats" : "licenses";
+                const facet = state[key];
+                state[key] = { ...facet, [arg]: facet[arg] !== true };
                 render();
+                document.querySelector<HTMLElement>(`[data-act="${act}"][data-arg="${CSS.escape(arg)}"]`)?.focus();
             }
             break;
         case "toggle-verified":
             state.verified = !state.verified;
             render();
+            document.querySelector<HTMLElement>('[data-act="toggle-verified"]')?.focus();
             break;
         case "sort":
             state.sort = (arg as Sort) || "popular";

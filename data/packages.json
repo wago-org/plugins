@@ -15,37 +15,5 @@
       "label": "contributors"
     }
   ],
-  "categories": [
-    {
-      "key": "host-imports",
-      "label": "Host imports",
-      "count": 412
-    },
-    {
-      "key": "wasi",
-      "label": "WASI",
-      "count": 186
-    },
-    {
-      "key": "memory",
-      "label": "Memory",
-      "count": 94
-    },
-    {
-      "key": "debugging",
-      "label": "Debugging",
-      "count": 73
-    },
-    {
-      "key": "codegen",
-      "label": "Codegen",
-      "count": 38
-    },
-    {
-      "key": "formats",
-      "label": "Formats",
-      "count": 120
-    }
-  ],
   "packages": []
 }

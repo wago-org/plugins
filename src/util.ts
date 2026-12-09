@@ -76,6 +76,14 @@ export function normalizeUser(raw: Partial<User> & { login: string }): User {
 }
 
 // Compact install/count label: 4_200_000 → "4.2M", 48_200 → "48.2k".
+export function countValues(values: Iterable<string>): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const value of values) {
+        if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    return counts;
+}
+
 export function compactNum(n: number): string {
     if (n >= 1e6) return `${trim(n / 1e6)}M`;
     if (n >= 1e3) return `${trim(n / 1e3)}k`;

@@ -530,6 +530,11 @@ async function main() {
         total: packages.length,
         packages,
     };
+    const indexPath = join(DIST, "data", "packages.json");
+    const index = JSON.parse(await readFile(indexPath, "utf8"));
+    index.packages = rawPackages;
+    index.generated = generated;
+    await writeFile(indexPath, `${JSON.stringify(index, null, 2)}\n`);
     await writeFile(join(DIST, "data", "catalog.json"), `${JSON.stringify(catalog, null, 2)}\n`);
     await writeFile(join(DIST, "llms.txt"), llmsSummary(packages, generated));
     await writeFile(join(DIST, "llms-full.txt"), llmsFull(packages, generated));

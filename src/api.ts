@@ -23,10 +23,8 @@ import type {
     UserEmail,
     ViewUser,
 } from "./types.js";
-import { avatarBg, compactNum, initialOf, normalizeUser, relativeDate } from "./util.js";
+import { avatarBg, compactNum, countValues, initialOf, normalizeUser, relativeDate } from "./util.js";
 
-// The static package index ships the catalog taxonomy (stats + categories) and a
-// fallback package list; real per-package metrics come from the backend.
 type RawPackage = Partial<Package> & { name?: string; short?: string };
 
 // ── remote helpers ──────────────────────────────────────────────────────────
@@ -57,16 +55,14 @@ function packageAPIPath(id: string, suffix = ""): string {
 
 // ── registry ────────────────────────────────────────────────────────────────
 
-// Load the browsable registry: stats + categories come from the static index;
-// the package list comes from the backend (real stars/installs), falling back to
-// the static catalog only if the backend is momentarily unreachable.
+// Load the live packages, falling back to the static catalog when the backend
+// is unreachable. Both paths derive counts from the packages they display.
 export async function loadRegistry(): Promise<Registry> {
     const res = await fetch(PACKAGES_URL, { cache: "no-cache" });
     if (!res.ok) throw new Error(`failed to load ${PACKAGES_URL}: ${res.status}`);
     const file = (await res.json()) as {
         packages: RawPackage[];
         stats: Registry["stats"];
-        categories: Registry["categories"];
     };
     let packages: Package[];
     try {
@@ -77,7 +73,14 @@ export async function loadRegistry(): Promise<Registry> {
     }
     // The static index ships zeroed placeholder stats; derive the headline numbers
     // from the packages actually loaded so the hero reflects reality.
-    return { packages, stats: computeStats(packages, file.stats), categories: file.categories };
+    const categories = [...countValues(packages.map((pkg) => pkg.category))]
+        .map(([key, count]) => ({
+            key,
+            label: key === "wasi" ? "WASI" : key.replace(/[-_]+/g, " ").replace(/(^| )\p{L}/gu, (letter) => letter.toUpperCase()),
+            count,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+    return { packages, stats: computeStats(packages, file.stats), categories };
 }
 
 // computeStats derives the three hero figures (packages, installs/month,
@@ -124,12 +127,12 @@ export function normalizePackage(raw: RawPackage): Package {
         module,
         displayName: raw.displayName,
         description: raw.description || "",
-        category: raw.category || "",
+        category: raw.category?.trim() || "",
         tags,
         keywords,
         // Precomputed once so realtime search is a plain substring scan per keystroke.
         search: `${module} ${raw.description || ""} ${tags.join(" ")} ${keywords.join(" ")}`.toLowerCase(),
-        license: raw.license || "",
+        license: raw.license?.trim() || "",
         repository: raw.repository || "",
         homepage: raw.homepage,
         stability: raw.stability || "stable",

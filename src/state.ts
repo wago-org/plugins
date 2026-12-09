@@ -26,6 +26,7 @@ export interface AppState {
     sort: Sort;
     verified: boolean;
     cats: Record<string, boolean>;
+    licenses: Record<string, boolean>;
 
     // package view
     pkg: Package | null;
@@ -125,6 +126,7 @@ export const state: AppState = {
     sort: "popular",
     verified: false,
     cats: {},
+    licenses: {},
 
     pkg: null,
     pkgTab: "readme",
