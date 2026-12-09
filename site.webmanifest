@@ -4,14 +4,14 @@
     "description": "A wonderfully quick, compact, and extensible WebAssembly runtime for Go",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#1a1547",
-    "theme_color": "#1a1547",
+    "background_color": "#0b0a10",
+    "theme_color": "#0b0a10",
     "icons": [
         {
-            "src": "/assets/wago-logo.png",
-            "sizes": "2000x2000",
+            "src": "/assets/brand/icon-512.png",
+            "sizes": "512x512",
             "type": "image/png",
-            "purpose": "any maskable"
+            "purpose": "any"
         }
     ]
 }

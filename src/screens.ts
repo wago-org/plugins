@@ -17,6 +17,17 @@ import { mdBlock } from "./markdown.js";
 import { avatarFor } from "./github.js";
 import { COPY_ICON } from "./copy.js";
 
+// The current-site menu shared by wago.sh, docs.wago.sh, and plugins.wago.sh.
+// Keep the three copies in sync.
+const SITE_SWITCHER = `<details class="wago-sites">
+    <summary class="wago-sites__current" aria-label="Switch wago site">plugins<svg class="wago-sites__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h10L5 6z"/></svg></summary>
+    <nav class="wago-sites__menu" aria-label="wago sites">
+      <a class="wago-sites__link" href="https://wago.sh/">Home</a>
+      <a class="wago-sites__link" href="https://docs.wago.sh/">Docs</a>
+      <a class="wago-sites__link" href="/" data-act="home" aria-current="page">Plugins</a>
+    </nav>
+  </details>`;
+
 const C = {
     deep: "var(--bg-deep)",
     panel: "var(--panel)",
@@ -132,35 +143,32 @@ function emailsSection(s: AppState): string {
 // ── shell: nav + footer ──────────────────────────────────────────────────────
 
 export function nav(s: AppState): string {
-    const homeColor = s.screen === "home" ? C.text : C.dim;
     const right = s.user ? profileMenu(s) : signInButton();
     return `
-<nav class="r-nav" style="position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:20px;padding:14px 0;background:${C.nav};backdrop-filter:blur(12px);border-bottom:1px solid ${C.line}">
-  <a href="/" data-act="home" class="r-navbrand" style="display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0">
-    <img src="/assets/wago-logo.png" alt="wago" style="width:34px;height:34px;border-radius:9px;flex-shrink:0" />
-    <span style="font-weight:800;font-size:20px;letter-spacing:-0.5px">wago</span>
-    <span class="r-navtag" style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:${C.lilac};border:1px solid ${C.line2};padding:3px 10px;border-radius:100px;margin-left:2px">plugins</span>
+<nav class="r-nav" style="background:${C.nav};border-bottom:1px solid ${C.line}">
+  <a href="https://wago.sh/" class="r-navbrand" aria-label="wago home" style="display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0;color:${C.text}">
+    <img src="/assets/brand/icon-512.png" alt="" style="width:34px;height:34px;flex-shrink:0" />
   </a>
-  <div class="r-navsearch" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:${C.deep};border:1px solid ${C.line};border-radius:10px;padding:9px 14px;max-width:560px">
+  ${SITE_SWITCHER}
+  <div class="r-navsearch" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:36px;background:${C.deep};border:1px solid ${C.line2};border-radius:999px;padding:0 14px;max-width:520px">
     <span style="color:${C.muted};font-size:15px">⌕</span>
-    <input value="${escAttr(s.query)}" data-act="query" data-enter="search" placeholder="Search plugins…" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:${C.text};font-size:14.5px" />
+    <input value="${escAttr(s.query)}" data-act="query" data-enter="search" aria-label="Search plugins" placeholder="Search plugins…" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:${C.text};font-size:14px" />
     <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:${C.muted};border:1px solid ${C.line};padding:2px 7px;border-radius:5px">↵</span>
   </div>
-  <div class="r-navactions" style="display:flex;align-items:center;gap:14px;flex-shrink:0">
-    <a href="/" data-act="home" class="r-navbrowse" style="text-decoration:none;font-size:14px;font-weight:600;color:${homeColor}">Browse</a>
+  <div class="r-navactions" style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto">
+    <a href="https://docs.wago.sh/canary/guides/plugins/publish" target="_blank" rel="noopener" class="r-navpill r-navpublish" style="border:1px solid ${C.line2};color:${C.text}">Publish ↗</a>
+    ${notifBell(s)}
+    ${right}
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme">
       <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.5A8.5 8.5 0 0 1 8.5 3.6 8.5 8.5 0 1 0 20.4 15.5Z" /></svg>
       <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
-    <a href="https://github.com/wago-org/wago" target="_blank" rel="noopener" class="r-navpublish" style="text-decoration:none;padding:9px 16px;border-radius:9px;background:${C.lilac};color:${C.ink};font-weight:700;font-size:14px">Publish ↗</a>
-    ${notifBell(s)}
-    ${right}
   </div>
 </nav>`;
 }
 
 function signInButton(): string {
-    return `<a href="/auth" data-act="auth" style="text-decoration:none;padding:8px 15px;border-radius:9px;border:1px solid ${C.line2};color:${C.text};font-weight:600;font-size:14px">Sign in</a>`;
+    return `<a href="/auth" data-act="auth" class="r-navpill" style="background:${C.text};color:${C.ink}">Sign in</a>`;
 }
 
 // notifBell is the inbox affordance in the nav (signed-in only), with a count
@@ -173,7 +181,7 @@ function notifBell(s: AppState): string {
         ? `<span style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:100px;background:${C.pink};color:${C.ink};font-size:10px;font-weight:800;line-height:16px;text-align:center">${pending > 9 ? "9+" : pending}</span>`
         : "";
     const bell = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
-    return `<a href="/notifications" data-act="notifications" title="Notifications" aria-label="Notifications" style="position:relative;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;border:1px solid ${active ? C.lilac : C.line2};color:${active ? C.lilac : C.text};text-decoration:none">${bell}${badge}</a>`;
+    return `<a href="/notifications" data-act="notifications" title="Notifications" aria-label="Notifications" style="position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;border:1px solid ${active ? C.lilac : C.line2};color:${active ? C.lilac : C.text};text-decoration:none">${bell}${badge}</a>`;
 }
 
 // notificationsScreen is the signed-in user's inbox: pending publish invites and
@@ -466,12 +474,14 @@ export function footer(s: AppState): string {
 <footer style="border-top:1px solid ${C.line};margin-top:20px">
   <div class="r-footer" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding:28px 0">
     <div class="r-footer-copy" style="display:flex;align-items:center;gap:12px">
-      <img src="/assets/wago-logo.png" alt="" style="width:34px;height:34px;border-radius:9px" />
+      <img src="/assets/brand/icon-512.png" alt="" style="width:32px;height:32px" />
       <span style="font-size:13px;color:${C.muted}">A wonderfully quick, compact, and extensible WebAssembly runtime for Go · ${esc(total)} plugins indexed · Apache 2.0</span>
     </div>
     <div style="display:flex;gap:22px;font-size:14px;font-weight:600;color:${C.lilac}">
+      <a href="https://wago.sh/" style="text-decoration:none">Home</a>
+      <a href="https://docs.wago.sh/" style="text-decoration:none">Docs</a>
+      <a href="/" data-act="home" style="text-decoration:none">Plugins</a>
       <a href="https://github.com/wago-org/wago" target="_blank" rel="noopener" style="text-decoration:none">GitHub</a>
-      <a href="/" data-act="home" style="text-decoration:none">Browse</a>
     </div>
   </div>
 </footer>`;
@@ -517,7 +527,7 @@ export function homeScreen(s: AppState): string {
 <div>
   <section class="r-hero" style="text-align:center;padding:72px 0 40px">
     <div style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:${C.lilac};background:${C.panel};border:1px solid ${C.line};padding:6px 14px;border-radius:100px;margin-bottom:24px">✦ the wago plugin registry</div>
-    <h1 style="font-weight:900;font-size:clamp(30px,5.5vw,58px);line-height:1.04;letter-spacing:-2px;margin:0 0 16px">Extend your runtime.<br><span style="color:${C.lilac}">One import away.</span></h1>
+    <h1 class="r-hero-title" style="font-weight:300;font-size:clamp(34px,6vw,64px);line-height:1.02;letter-spacing:-0.045em;margin:0 0 16px"><span class="r-accent">Extend your runtime.</span><br>One import away.</h1>
     <p style="font-size:clamp(15px,2.6vw,18px);line-height:1.6;color:${C.soft};margin:0 auto 34px;max-width:560px">A wonderfully quick, compact, and extensible WebAssembly runtime for Go</p>
     <div class="r-hero-search" style="display:flex;align-items:center;gap:11px;background:${C.deep};border:1px solid ${C.line};border-radius:14px;padding:14px 18px;max-width:600px;margin:0 auto 18px">
       <span style="color:${C.muted};font-size:20px">⌕</span>
@@ -1651,7 +1661,7 @@ export function authScreen(s: AppState): string {
 <div class="r-auth" style="display:flex;justify-content:center;padding:72px 0 90px">
   <div style="width:100%;max-width:410px">
     <div style="text-align:center;margin-bottom:26px">
-      <img src="/assets/wago-logo.png" alt="wago" style="width:52px;height:52px;border-radius:13px;margin-bottom:16px" />
+      <img src="/assets/brand/icon-512.png" alt="wago" style="width:52px;height:52px;margin-bottom:16px" />
       <h1 style="font-weight:800;font-size:26px;letter-spacing:-0.8px;margin:0 0 6px">Sign in to wago</h1>
       <p style="font-size:14.5px;line-height:1.55;color:${C.muted};margin:0">Use your GitHub account to star, review and publish plugins — no separate password to manage.</p>
     </div>
