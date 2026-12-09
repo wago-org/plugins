@@ -851,7 +851,7 @@ body {
 .wago-sites__current {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 7px;
     height: 36px;
     padding: 0 10px;
     border-radius: 999px;
@@ -877,8 +877,8 @@ body {
     outline-offset: 2px;
 }
 .wago-sites__caret {
-    width: 10px;
-    height: 6px;
+    width: 7px;
+    height: 4px;
     fill: currentColor;
     transition: transform 0.15s ease;
 }
