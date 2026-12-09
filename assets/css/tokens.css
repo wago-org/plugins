@@ -608,10 +608,6 @@ button {
 @media (max-width: 900px) {
     /* Nav wraps to two rows: brand + actions, then a full-width search bar. The
        redundant "Browse" link and the "packages" pill drop to save width. */
-    .r-nav {
-        flex-wrap: wrap !important;
-        gap: 12px !important;
-    }
     .r-navsearch {
         order: 3;
         /* !important beats the inline `flex:1` (which sets flex-basis:0); a 100%
@@ -629,14 +625,6 @@ button {
     /* Tighter page gutters reclaim horizontal space on phones. */
     #app {
         padding: 0 14px;
-    }
-    .r-nav {
-        gap: 10px !important;
-        padding: 10px 0 !important;
-    }
-    .r-navactions {
-        gap: 7px !important;
-        margin-left: auto;
     }
     .r-navpublish {
         display: none !important;
@@ -815,9 +803,6 @@ button {
     .r-navbrand > span:not(.r-navtag) {
         font-size: 18px !important;
     }
-    .r-navactions {
-        gap: 5px !important;
-    }
     .r-filtercats {
         grid-template-columns: 1fr;
     }
@@ -862,43 +847,169 @@ body {
     margin-top: 8px; /* the g's descender hangs below the line */
 }
 
-/* ---- Cross-site switcher: the same Home / Docs / Plugins pill group sits next
-   to the logo on wago.sh, docs.wago.sh, and plugins.wago.sh. Keep the three
-   copies in sync. ---- */
+/* ---- Cross-site menu: the current site's name with a caret sits beside the
+   wordmark on wago.sh, docs.wago.sh, and plugins.wago.sh, and opens a menu of
+   all three. Keep the three copies in sync. ---- */
 .wago-sites {
-    display: inline-flex;
+    position: relative;
     flex-shrink: 0;
+}
+.wago-sites__current {
+    display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border: 1px solid var(--line-2);
+    gap: 9px;
+    height: 36px;
+    padding: 0 10px;
     border-radius: 999px;
+    color: var(--text);
     font-family: var(--sans);
-    font-size: 13.5px;
-    font-weight: 400;
+    font-size: 17px;
+    font-weight: 600;
     line-height: 1;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+.wago-sites__current::-webkit-details-marker {
+    display: none;
+}
+.wago-sites__current:hover,
+.wago-sites[open] .wago-sites__current {
+    background: var(--panel-2);
+}
+.wago-sites__current:focus-visible {
+    outline: 2px solid var(--lilac);
+    outline-offset: 2px;
+}
+.wago-sites__caret {
+    width: 10px;
+    height: 6px;
+    fill: currentColor;
+    transition: transform 0.15s ease;
+}
+.wago-sites[open] .wago-sites__caret {
+    transform: rotate(180deg);
+}
+.wago-sites__menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 190px;
+    padding: 6px;
+    background: var(--panel);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.6);
 }
 .wago-sites__link {
-    padding: 7px 13px;
-    border-radius: 999px;
+    padding: 9px 12px;
+    border-radius: 9px;
     color: var(--dim);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.2;
     text-decoration: none;
     white-space: nowrap;
     transition: color 0.15s ease, background 0.15s ease;
 }
 .wago-sites__link:hover {
     color: var(--text);
+    background: var(--panel-2);
 }
 .wago-sites__link[aria-current="page"] {
     color: var(--text);
-    background: var(--panel-2);
 }
-@media (max-width: 600px) {
+.wago-sites__link[aria-current="page"]::after {
+    content: " ✓";
+    color: var(--lilac);
+}
+
+/* ---- Shared navbar: wago.sh, docs.wago.sh, and plugins.wago.sh use the same
+   bar. 64px tall, full width, 24px gutters, sticky. Brand + site switcher on
+   the left, site actions on the right, and the theme toggle always last in
+   the far-right corner. Keep the three copies in sync. ---- */
+html {
+    overflow-x: clip; /* the bar bleeds past #app's centered column */
+}
+.r-nav > .wago-sites {
+    margin-left: -10px; /* sit 10px from the wordmark, as on the other sites */
+}
+.r-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 64px;
+    margin-inline: calc(-24px - max(0px, (100vw - 1280px) / 2));
+    padding: 0 24px;
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    backdrop-filter: saturate(140%) blur(12px);
+}
+.r-navpill {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.r-nav .theme-toggle {
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    color: var(--dim);
+}
+.r-nav .theme-toggle:hover {
+    color: var(--text);
+}
+@media (max-width: 767px) {
     .r-navword {
         display: none;
     }
-    .wago-sites__link {
-        padding: 7px 10px;
+    .r-nav .r-navbrand {
+        gap: 0 !important;
+    }
+    .r-nav > .wago-sites {
+        margin-left: -14px; /* 20px bar gap -> 6px, as on the other sites */
+    }
+}
+@media (max-width: 900px) {
+    /* Search drops to its own full-width row; the top row stays 64px. */
+    .r-nav {
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 14px;
+        padding-bottom: 12px;
+        row-gap: 12px;
+    }
+}
+@media (max-width: 600px) {
+    .r-nav {
+        column-gap: 10px;
+        margin-inline: -14px;
+        padding-inline: 14px;
+    }
+    .r-nav > .wago-sites {
+        margin-left: -4px;
+    }
+    .r-nav .r-navactions > a {
+        min-height: 0;
+    }
+}
+@media (max-width: 380px) {
+    .r-nav {
+        margin-inline: -10px; /* #app's gutter shrinks; the bar's stays 14px */
     }
 }
 

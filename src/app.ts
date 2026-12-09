@@ -7,6 +7,7 @@ import { authHistoryState, authReturnTarget } from "./auth-return.js";
 import { CHECK_ICON, COPY_ICON, copyFrom, copyText } from "./copy.js";
 import * as github from "./github.js";
 import { initMarkdown } from "./markdown.js";
+import { initSiteMenu } from "./site-menu.js";
 import {
     accountScreen,
     authScreen,
@@ -1826,6 +1827,7 @@ function flash(el: HTMLElement, text: string): void {
 
 function wireEvents(): void {
     const app = root();
+    initSiteMenu();
 
     app.addEventListener("click", (e) => {
         const target = e.target as HTMLElement;
